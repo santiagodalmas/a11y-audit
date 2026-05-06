@@ -1,0 +1,15 @@
+{
+  "name": "a11y-audit",
+  "version": "1.0.0",
+  "description": "Accessibility audit suite using Playwright + axe-core. Audits public Hacker News pages against WCAG 2.1 AA, generates a structured markdown report, and runs daily in CI.",
+  "scripts": {
+    "audit": "node src/audit.js",
+    "audit:headless": "node src/audit.js --headless"
+  },
+  "author": "Santiago Dalmas <santiagodalmas@gmail.com>",
+  "license": "ISC",
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "playwright": "^1.50.0"
+  }
+}

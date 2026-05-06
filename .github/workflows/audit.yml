@@ -1,0 +1,43 @@
+name: audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Daily at 14:00 UTC.
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+jobs:
+  a11y:
+    name: Accessibility audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run audit
+        # Always write the report, even if thresholds are exceeded, so the
+        # artifact is uploaded for inspection on regression.
+        run: node src/audit.js --headless --out=reports/ci-${{ github.run_id }}.md
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: reports/ci-${{ github.run_id }}.md
+          if-no-files-found: warn
